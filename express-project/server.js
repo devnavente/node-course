@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 // Routes
 const friendsRouter = require('./routes/friends.router');
 const messagesRouter = require('./routes/messages.router');
@@ -16,11 +17,10 @@ app.use((req, res, next) => {
   console.log(`${delta}ms`);
 });
 
-app.use(express.json());
+const publicPath = path.join(__dirname, 'public');
+app.use(express.static(publicPath));
 
-app.get('/', (req, res) => {
-  res.send('Hellooo');
-});
+app.use(express.json());
 
 app.use('/friends', friendsRouter);
 app.use('/messages', messagesRouter);

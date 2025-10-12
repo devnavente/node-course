@@ -1,9 +1,7 @@
+const path = require('path');
+
 function getMessages(req, res) {
-  res.send(`
-        <ul>
-            <li>Hellooow!</li>
-        </ul>
-    `);
+  res.sendFile(path.join(__dirname, '..', 'public', 'images', 'jackthecat.jpg'));
 }
 
 function postMessage(req, res) {
