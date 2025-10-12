@@ -1,7 +1,8 @@
 const express = require('express');
+// Routes
+const friendsRouter = require('./routes/friends.router');
 
 const messagesController = require('./controllers/messages.controller');
-const friendsController = require('./controllers/friends.controller');
 
 const app = express();
 
@@ -22,10 +23,7 @@ app.get('/', (req, res) => {
   res.send('Hellooo');
 });
 
-// Friends
-app.post('/friends', friendsController.postFriend);
-app.get('/friends', friendsController.getFriends);
-app.get('/friends/:id', friendsController.getFriend);
+app.use('/friends', friendsRouter);
 
 // Messages
 app.get('/messages', messagesController.getMessages);
