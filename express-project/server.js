@@ -1,8 +1,7 @@
 const express = require('express');
 // Routes
 const friendsRouter = require('./routes/friends.router');
-
-const messagesController = require('./controllers/messages.controller');
+const messagesRouter = require('./routes/messages.router');
 
 const app = express();
 
@@ -24,9 +23,6 @@ app.get('/', (req, res) => {
 });
 
 app.use('/friends', friendsRouter);
-
-// Messages
-app.get('/messages', messagesController.getMessages);
-app.post('/messages', messagesController.postMessage);
+app.use('/messages', messagesRouter);
 
 app.listen(PORT, () => console.log(`Server running at PORT: ${PORT}`));
