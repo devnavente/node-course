@@ -4,9 +4,12 @@ const path = require('path');
 const friendsRouter = require('./routes/friends.router');
 const messagesRouter = require('./routes/messages.router');
 
+const PORT = 3000;
+
 const app = express();
 
-const PORT = 3000;
+app.set('view engine', 'hbs');
+app.set('views', path.join(__dirname, 'views'));
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -19,6 +22,13 @@ app.use((req, res, next) => {
 
 const publicPath = path.join(__dirname, 'public');
 app.use(express.static(publicPath));
+
+app.get('/', (req, res) => {
+  res.render('index', {
+    title: 'Jack the Cat',
+    heading: 'Too cute to be true',
+  });
+});
 
 app.use(express.json());
 
