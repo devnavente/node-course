@@ -19,7 +19,7 @@ app.use(express.static(publicPath));
 app.use(planetsRouter);
 app.use(launchesRouter);
 
-app.get('/', (req, res) => {
+app.get('/{*any}', (req, res) => {
   res.sendFile(path.join(publicPath, 'index.html'));
 });
 
