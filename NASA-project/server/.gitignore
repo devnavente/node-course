@@ -1,1 +1,4 @@
 node_modules
+
+# for /public, run "npm run deploy" in project's root folder
+public
