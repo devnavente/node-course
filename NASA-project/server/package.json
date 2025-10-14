@@ -7,7 +7,9 @@
     "start": "node src/server.js",
     "watch": "nodemon src/server.js",
     "test": "jest",
-    "test-watch": "jest --watch"
+    "test-watch": "jest --watch",
+    "cluster": "pm2 start src/server.js -i max",
+    "cluster-stop": "pm2 stop all"
   },
   "keywords": [],
   "author": "",
@@ -17,7 +19,8 @@
     "cors": "^2.8.5",
     "csv-parse": "^6.1.0",
     "express": "^5.1.0",
-    "morgan": "^1.10.1"
+    "morgan": "^1.10.1",
+    "pm2": "^6.0.13"
   },
   "devDependencies": {
     "jest": "^30.2.0",
