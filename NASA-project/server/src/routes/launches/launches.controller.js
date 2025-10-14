@@ -1,4 +1,9 @@
-const { getAllLaunches, addNewLaunch } = require('../../models/launches.model');
+const {
+  getAllLaunches,
+  addNewLaunch,
+  abortLaunchById,
+  existsLaunchById,
+} = require('../../models/launches.model');
 
 function httpGetAllLaunches(req, res) {
   return res.status(200).json(getAllLaunches());
@@ -24,7 +29,22 @@ function httpAddNewLaunch(req, res) {
   return res.status(201).json(launch);
 }
 
+function httpAbortLaunch(req, res) {
+  const id = Number(req.params.id);
+
+  if (!existsLaunchById(id)) {
+    return res.status(404).json({
+      errorMessage: 'Launch not found',
+    });
+  }
+
+  const abortedLaunch = abortLaunchById(id);
+
+  return res.status(200).json(abortedLaunch);
+}
+
 module.exports = {
   httpGetAllLaunches,
   httpAddNewLaunch,
+  httpAbortLaunch,
 };

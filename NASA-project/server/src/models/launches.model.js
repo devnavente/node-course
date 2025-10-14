@@ -15,6 +15,10 @@ const launch = {
 
 launches.set(launch.flightNumber, launch);
 
+function existsLaunchById(id) {
+  return launches.has(id);
+}
+
 function getAllLaunches() {
   return Array.from(launches.values());
 }
@@ -32,7 +36,17 @@ function addNewLaunch(launch) {
   );
 }
 
+function abortLaunchById(id) {
+  const launch = launches.get(id);
+  launch.upcoming = false;
+  launch.success = false;
+
+  return launch;
+}
+
 module.exports = {
+  existsLaunchById,
   getAllLaunches,
   addNewLaunch,
+  abortLaunchById,
 };
