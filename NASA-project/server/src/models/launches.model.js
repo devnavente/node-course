@@ -47,7 +47,8 @@ async function saveLaunch(launch) {
     throw new Error('Target does not match a known planet');
   }
 
-  await launches.updateOne(
+  // updateOne would modify our launch object
+  await launches.findOneAndUpdate(
     {
       flightNumber: launch.flightNumber,
     },
