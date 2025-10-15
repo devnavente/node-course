@@ -18,4 +18,11 @@ async function mongodbConnect() {
   await mongoose.connect(MONGO_URL);
 }
 
-module.exports = mongodbConnect;
+async function mongodbDisconnect() {
+  await mongoose.disconnect();
+}
+
+module.exports = {
+  mongodbConnect,
+  mongodbDisconnect,
+};

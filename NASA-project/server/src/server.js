@@ -1,7 +1,7 @@
 require('dotenv').config();
 const http = require('http');
-const mongodbConnect = require('./services/mongodb');
 const app = require('./app');
+const { mongodbConnect } = require('./services/mongodb');
 const { loadPlanetsData } = require('./models/planets.model');
 
 const PORT = process.env.PORT || 8000;
