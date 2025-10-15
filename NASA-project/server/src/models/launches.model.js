@@ -1,10 +1,10 @@
 const launches = require('./launches.mongodb');
 const planets = require('./planets.mongodb');
 
-let latestFlightNumber = 100;
+let DEFAULT_FLIGHT_NUMBER = 100;
 
 const launch = {
-  flightNumber: latestFlightNumber,
+  flightNumber: DEFAULT_FLIGHT_NUMBER,
   mission: 'Kepler Exploration',
   rocket: 'Explorer IS1',
   launchDate: new Date('December 27, 2030'),
@@ -18,6 +18,16 @@ saveLaunch(launch);
 
 function existsLaunchById(id) {
   return launches.has(id);
+}
+
+async function getLatestFlightNumber() {
+  const latestLaunch = await launches.findOne().sort('-flightNumber');
+
+  if (!latestLaunch) {
+    return DEFAULT_FLIGHT_NUMBER;
+  }
+
+  return latestLaunch.flightNumber;
 }
 
 async function getAllLaunches() {
@@ -45,20 +55,19 @@ async function saveLaunch(launch) {
     { upsert: true },
   );
 }
-/*
-function addNewLaunch(launch) {
-  const flightNumber = ++latestFlightNumber;
-  launches.set(
-    flightNumber,
-    Object.assign(launch, {
-      flightNumber,
-      success: true,
-      upcoming: true,
-      customers: ['NASA', 'ZTM'],
-    }),
-  );
+
+async function scheduleNewLaunch(launch) {
+  const newFlightNumber = (await getLatestFlightNumber()) + 1;
+  const newLaunch = Object.assign(launch, {
+    success: true,
+    upcoming: true,
+    customers: ['NASA', 'ZTM'],
+    flightNumber: newFlightNumber,
+  });
+
+  await saveLaunch(newLaunch);
 }
-*/
+
 function abortLaunchById(id) {
   const launch = launches.get(id);
   launch.upcoming = false;
@@ -72,4 +81,5 @@ module.exports = {
   getAllLaunches,
   saveLaunch,
   abortLaunchById,
+  scheduleNewLaunch,
 };

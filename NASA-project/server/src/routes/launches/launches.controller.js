@@ -1,6 +1,6 @@
 const {
   getAllLaunches,
-  saveLaunch,
+  scheduleNewLaunch,
   abortLaunchById,
   existsLaunchById,
 } = require('../../models/launches.model');
@@ -9,7 +9,7 @@ async function httpGetAllLaunches(req, res) {
   return res.status(200).json(await getAllLaunches());
 }
 
-async function httpSaveLaunch(req, res) {
+async function httpAddNewLaunch(req, res) {
   const launch = req.body;
 
   if (!launch.mission || !launch.rocket || !launch.target || !launch.launchDate) {
@@ -26,7 +26,7 @@ async function httpSaveLaunch(req, res) {
   }
 
   try {
-    await saveLaunch(launch);
+    await scheduleNewLaunch(launch);
     return res.status(201).json(launch);
   } catch (error) {
     return res.status(400).json({
@@ -51,6 +51,6 @@ function httpAbortLaunch(req, res) {
 
 module.exports = {
   httpGetAllLaunches,
-  httpSaveLaunch,
+  httpAddNewLaunch,
   httpAbortLaunch,
 };
