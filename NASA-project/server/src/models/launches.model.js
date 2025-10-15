@@ -1,4 +1,5 @@
 const launches = require('./launches.mongodb');
+const planets = require('./planets.mongodb');
 
 let latestFlightNumber = 100;
 
@@ -30,6 +31,12 @@ async function getAllLaunches() {
 }
 
 async function saveLaunch(launch) {
+  const planet = await planets.findOne({ keplerName: launch.target });
+
+  if (!planet) {
+    throw new Error('Target does not match a known planet');
+  }
+
   await launches.updateOne(
     {
       flightNumber: launch.flightNumber,
@@ -38,7 +45,7 @@ async function saveLaunch(launch) {
     { upsert: true },
   );
 }
-
+/*
 function addNewLaunch(launch) {
   const flightNumber = ++latestFlightNumber;
   launches.set(
@@ -51,7 +58,7 @@ function addNewLaunch(launch) {
     }),
   );
 }
-
+*/
 function abortLaunchById(id) {
   const launch = launches.get(id);
   launch.upcoming = false;
@@ -63,6 +70,6 @@ function abortLaunchById(id) {
 module.exports = {
   existsLaunchById,
   getAllLaunches,
-  addNewLaunch,
+  saveLaunch,
   abortLaunchById,
 };
