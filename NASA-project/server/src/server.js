@@ -5,7 +5,7 @@ const app = require('./app');
 const { loadPlanetsData } = require('./models/planets.model');
 
 const PORT = process.env.PORT || 8000;
-const MONGO_USER = process.env.MONGO_USER;
+const MONGO_USER = process.env.MONGO_USER || 'root';
 const MONGO_PASSWORD = process.env.MONGO_PASSWORD;
 
 const MONGO_URL = `mongodb+srv://${MONGO_USER}:${MONGO_PASSWORD}@nasa-project.cl9gnfr.mongodb.net/?retryWrites=true&w=majority&appName=NASA-project`;
