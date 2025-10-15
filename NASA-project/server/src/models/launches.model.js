@@ -16,10 +16,6 @@ const launch = {
 
 saveLaunch(launch);
 
-function existsLaunchById(id) {
-  return launches.has(id);
-}
-
 async function getLatestFlightNumber() {
   const latestLaunch = await launches.findOne().sort('-flightNumber');
 
@@ -69,16 +65,28 @@ async function scheduleNewLaunch(launch) {
   await saveLaunch(newLaunch);
 }
 
-function abortLaunchById(id) {
-  const launch = launches.get(id);
-  launch.upcoming = false;
-  launch.success = false;
+async function findLaunchById(id) {
+  return await launches.findOne({
+    flightNumber: id,
+  });
+}
 
-  return launch;
+async function abortLaunchById(id) {
+  const aborted = await launches.updateOne(
+    {
+      flightNumber: id,
+    },
+    {
+      upcoming: false,
+      success: false,
+    },
+  );
+
+  return aborted.modifiedCount === 1;
 }
 
 module.exports = {
-  existsLaunchById,
+  findLaunchById,
   getAllLaunches,
   saveLaunch,
   abortLaunchById,

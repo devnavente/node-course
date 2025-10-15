@@ -2,7 +2,7 @@ const {
   getAllLaunches,
   scheduleNewLaunch,
   abortLaunchById,
-  existsLaunchById,
+  findLaunchById,
 } = require('../../models/launches.model');
 
 async function httpGetAllLaunches(req, res) {
@@ -35,18 +35,24 @@ async function httpAddNewLaunch(req, res) {
   }
 }
 
-function httpAbortLaunch(req, res) {
+async function httpAbortLaunch(req, res) {
   const id = Number(req.params.id);
 
-  if (!existsLaunchById(id)) {
+  const existsLaunch = await findLaunchById(id);
+  if (!existsLaunch) {
     return res.status(404).json({
       errorMessage: 'Launch not found',
     });
   }
 
-  const abortedLaunch = abortLaunchById(id);
+  const aborted = await abortLaunchById(id);
+  if (!aborted) {
+    return res.status(404).json({
+      errorMessage: 'Error while aborting launch',
+    });
+  }
 
-  return res.status(200).json(abortedLaunch);
+  return res.status(200).json({ ok: true });
 }
 
 module.exports = {
