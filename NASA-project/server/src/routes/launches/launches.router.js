@@ -3,8 +3,9 @@ const { httpGetAllLaunches, httpAddNewLaunch, httpAbortLaunch } = require('./lau
 
 const launchesRouter = express.Router();
 
-launchesRouter.get('/launches', httpGetAllLaunches);
-launchesRouter.post('/launches', httpAddNewLaunch);
-launchesRouter.delete('/launches/:id', httpAbortLaunch);
+// /launches
+launchesRouter.get('/', httpGetAllLaunches);
+launchesRouter.post('/', httpAddNewLaunch);
+launchesRouter.delete('/:id', httpAbortLaunch);
 
 module.exports = launchesRouter;

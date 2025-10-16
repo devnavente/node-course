@@ -3,6 +3,7 @@ const { httpGetAllPlanets } = require('./planets.controller');
 
 const planetsRouter = express.Router();
 
-planetsRouter.get('/planets', httpGetAllPlanets);
+// /planets
+planetsRouter.get('/', httpGetAllPlanets);
 
 module.exports = planetsRouter;
