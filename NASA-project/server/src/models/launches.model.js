@@ -1,3 +1,4 @@
+const axios = require('axios');
 const launches = require('./launches.mongodb');
 const planets = require('./planets.mongodb');
 
@@ -15,6 +16,65 @@ const launch = {
 };
 
 saveLaunch(launch);
+
+const SPACEX_API_URL = 'https://api.spacexdata.com/v4/launches/query';
+
+async function populateLaunches() {
+  const response = await axios.post(SPACEX_API_URL, {
+    query: {},
+    options: {
+      pagination: false,
+      populate: [
+        {
+          path: 'rocket',
+          select: {
+            name: 1,
+          },
+        },
+        {
+          path: 'payloads',
+          select: {
+            customers: 1,
+          },
+        },
+      ],
+    },
+  });
+
+  if (response.status !== 200) {
+    throw new Error('Error: Launch data download failed');
+  }
+
+  const launchDocs = response.data.docs;
+  for (const launchDoc of launchDocs) {
+    const payloads = launchDoc['payloads'];
+    const customers = payloads.flatMap((payload) => {
+      return payload['customers'];
+    });
+
+    const launch = {
+      flightNumber: launchDoc['flight_number'],
+      mission: launchDoc['name'],
+      rocket: launchDoc['rocket']['name'],
+      launchDate: launchDoc['date_local'],
+      upcoming: launchDoc['upcoming'],
+      success: launchDoc['success'],
+      customers,
+    };
+
+    saveLaunch(launch);
+  }
+}
+
+async function loadLaunchesData() {
+  const firstLaunch = false;
+
+  if (firstLaunch) {
+    console.log('Launch data already in database');
+  } else {
+    await populateLaunches();
+  }
+}
 
 async function getLatestFlightNumber() {
   const latestLaunch = await launches.findOne().sort('-flightNumber');
@@ -37,12 +97,6 @@ async function getAllLaunches() {
 }
 
 async function saveLaunch(launch) {
-  const planet = await planets.findOne({ keplerName: launch.target });
-
-  if (!planet) {
-    throw new Error('Target does not match a known planet');
-  }
-
   // updateOne would modify our launch object
   await launches.findOneAndUpdate(
     {
@@ -54,6 +108,12 @@ async function saveLaunch(launch) {
 }
 
 async function scheduleNewLaunch(launch) {
+  const planet = await planets.findOne({ keplerName: launch.target });
+
+  if (!planet) {
+    throw new Error('Target does not match a known planet');
+  }
+
   const newFlightNumber = (await getLatestFlightNumber()) + 1;
   const newLaunch = Object.assign(launch, {
     success: true,
@@ -65,8 +125,12 @@ async function scheduleNewLaunch(launch) {
   await saveLaunch(newLaunch);
 }
 
+async function findLaunch(filter) {
+  return await launches.findOne(filter);
+}
+
 async function findLaunchById(id) {
-  return await launches.findOne({
+  return await findLaunch({
     flightNumber: id,
   });
 }
@@ -86,6 +150,7 @@ async function abortLaunchById(id) {
 }
 
 module.exports = {
+  loadLaunchesData,
   findLaunchById,
   getAllLaunches,
   saveLaunch,
