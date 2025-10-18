@@ -78,10 +78,12 @@ app.get(
     successRedirect: '/',
     session: true,
   }),
-  (req, res) => console.log('Google called us back!'),
 );
 
-app.get('/auth/logout', (req, res) => {});
+app.get('/auth/logout', (req, res) => {
+  req.logout();
+  res.redirect('/');
+});
 
 app.get('/secret', checkUserLoggedIn, (req, res) => {
   res.send('Your personal secret number is 42!');
